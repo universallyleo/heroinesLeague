@@ -268,7 +268,7 @@ const ResultRecordType = { NA: 0, included: 1, hasResult: 2 };
  * @property {string} displayType one of 'RESULT', 'TT_ONLY', 'NONE'
  * @property {number[]} [shimeiRank]
  * @property {number[]} [shimeiDiff]
- * @property {[number,number]} [shimeiTotal] 1st entry = only match member, 2nd = include guest
+ * @property {[number,number|null]} [shimeiTotal] main-group total and guest-only total (null if unavailable)
 //  * @property {number[]} [fcCount]
 //  * @property {number[]} [abemaRank]
 //  * @property {number[]} [abemaDiff]
@@ -568,7 +568,10 @@ function ExtendMatchData(rawMatch, leaguePlayers, prevMatchExt = null) {
 				'shimeiRank',
 				'shimeiDiff'
 			);
-			mExt.shimeiTotal = [rawMatch.shimeiNum.reduce((a, x) => a + x, 0), null];
+			mExt.shimeiTotal = [
+				rawMatch.shimeiNum.slice(0, numActivePlayers).reduce((a, x) => a + x, 0),
+				null
+			];
 			mExt.accumShimei = hasPrevMatch
 				? rawMatch.shimeiNum.map(
 						(x, i) => x + (i < prevMatchExt.accumShimei.length ? prevMatchExt.accumShimei[i] : 0)
@@ -655,9 +658,10 @@ function ExtendMatchData(rawMatch, leaguePlayers, prevMatchExt = null) {
 		// 		`** numActivePlayers: ${numActivePlayers} | numGuests: ${numGuests} | numShimeiRecord: ${mExt.shimeiNum.length}`
 		// 	);
 		// }
-		let shimei = rawMatch.guests.map((_, i) => mExt.shimeiNum[numActivePlayers + i]);
-		// @ts-ignore
-		mExt.shimeiTotal[1] = shimei.reduce((a, x) => a + x);
+		let shimei = rawMatch.guests.map((_, i) => mExt.shimeiNum?.[numActivePlayers + i]);
+		if (mExt.hasShimei && shimei.some((x) => x != null)) {
+			mExt.shimeiTotal[1] = shimei.reduce((a, x) => a + (x ?? 0), 0);
+		}
 		let shimeiRk = rank(shimei);
 		let shimeiDiff = diffFromRanked(shimei, shimeiRk.rank, shimeiRk.prev);
 		let scoreRk = rank(guestTotalCount);
