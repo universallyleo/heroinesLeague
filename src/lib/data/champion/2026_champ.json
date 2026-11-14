@@ -1,0 +1,57 @@
+{
+	"league": 0,
+	"season": 2026,
+	"title": "決勝リーグ",
+	"groups": ["yoruami", "adamth", "tenrin", "ion", "nonfic"],
+	"matches": [
+		{
+			"date": "2026-11-13",
+			"venue": "Zepp Haneda",
+			"tweet": "https://x.com/heroines_idol/status/2117557453458219165?a=yyZcKqHAEkpnhEx27fs&s=20",
+			"rules": [],
+			"timetable": [
+				{
+					"group": "yoruami",
+					"time": ["1700", "1730"],
+					"tokuten": ["1740", "1840"]
+				},
+				{
+					"group": "adamth",
+					"time": ["1730", "1800"],
+					"tokuten": ["1810", "1910"]
+				},
+				{
+					"group": "tenrin",
+					"time": ["1800", "1830"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "ion",
+					"time": ["1830", "1900"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "nonfic",
+					"time": ["1900", "1930"],
+					"tokuten": ["after", ""]
+				}
+			],
+			"rankToLP": [100, 80, 60, 40, 20],
+			"shimeiNum": [476, 71, 184, 174, 341],
+			"mPts": {
+				"FC": {
+					"rankToCount": [50, 40, 30, 20, 10],
+					"rank": [3, 5, 4, 2, 1]
+				},
+				"Abema": {
+					"rankToCount": [70, 50, 30, 20, 10],
+					"rank": [3, 5, 1, 4, 2]
+				}
+			},
+			"src": [
+				"https://x.com/ks_ecophysi/status/2121190518751461581",
+				"https://x.com/heroines_idol/status/2121216169030115721"
+			]
+		}
+	]
+}

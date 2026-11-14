@@ -1,4 +1,5 @@
 <script>
+	import { onMount, tick } from 'svelte';
 	import { dataCollection } from '$lib/processData.js';
 
 	const leagueLabel = ['決勝リーグ', 'League 1', 'League 2', '入替戦', '昇格戦'];
@@ -13,7 +14,13 @@
 	let fcRankSelections = $state([]);
 	let abemaVoteValues = $state([]);
 	let abemaRankSelections = $state([]);
-	let mcScoreValues = $state([]);
+	let mcRankSelections = $state([]);
+	/** @type {Partial<Record<'FC' | 'Abema' | 'MC', (number | null)[]>>} */
+	let rankToCountOverrides = $state({});
+	let editingPoints = $state('');
+	let rankToCountDraft = $state([]);
+	let rankEditor = $state(null);
+	let editorTrigger;
 	let result = $state(null);
 	let displayGroupOrder = $state([]);
 	let draggedGroupIndex = $state(null);
@@ -30,8 +37,16 @@
 	let matchList = $derived((selectedSeason?.extData?.matches ?? []).toReversed());
 	let selectedMatch = $derived(matchList[selectedMatchIndex] ?? null);
 	let groups = $derived(selectedSeason?.extData?.groups ?? []);
-	let fcRankToCount = $derived(selectedMatch?.mPts?.FC?.rankToCount ?? []);
-	let abemaRankToCount = $derived(selectedMatch?.mPts?.Abema?.rankToCount ?? []);
+	let fcRankToCount = $derived(
+		rankToCountOverrides.FC ?? selectedMatch?.mPts?.FC?.rankToCount ?? []
+	);
+	let abemaRankToCount = $derived(
+		rankToCountOverrides.Abema ?? selectedMatch?.mPts?.Abema?.rankToCount ?? []
+	);
+	let mcRankToCount = $derived(
+		rankToCountOverrides.MC ?? selectedMatch?.mPts?.MC?.rankToCount ?? [3, 2, 1]
+	);
+	let isEditingPoints = $derived(editingPoints !== '');
 	let includeAbema = $derived(abemaInputMode !== '');
 	let displayRows = $derived(
 		(displayGroupOrder.length === groups.length
@@ -48,12 +63,17 @@
 		mcInfoValue = '';
 		abemaVoteValues = new Array(groups.length).fill('');
 		abemaRankSelections = new Array(groups.length).fill('');
-		mcScoreValues = new Array(groups.length).fill('');
+		mcRankSelections = new Array(groups.length).fill('');
+		rankToCountOverrides = {};
+		editingPoints = '';
+		rankToCountDraft = [];
 		displayGroupOrder = groups.map((_, index) => index);
 		draggedGroupIndex = null;
 		dragOverGroupIndex = null;
 		result = null;
 	}
+
+	onMount(resetInputs);
 
 	function handleSeriesChange() {
 		selectedSeasonIndex = 0;
@@ -87,10 +107,33 @@
 		result = null;
 	}
 
-	function setMcScoreValue(index, event) {
-		const nextValue = event.target.value.replace(/\D/g, '');
-		mcScoreValues[index] = nextValue;
-		mcScoreValues = [...mcScoreValues];
+	async function editRankToCount(label, mapping, event) {
+		editorTrigger = event.currentTarget;
+		editingPoints = label;
+		rankToCountDraft = Array.from({ length: Math.max(groups.length, mapping.length) }, (_, index) =>
+			String(mapping[index] ?? '')
+		);
+		draggedGroupIndex = null;
+		dragOverGroupIndex = null;
+		result = null;
+		await tick();
+		rankEditor?.focus();
+	}
+
+	async function closeRankToCount() {
+		editingPoints = '';
+		rankToCountDraft = [];
+		await tick();
+		editorTrigger?.focus();
+	}
+
+	function applyRankToCount() {
+		rankToCountOverrides = {
+			...rankToCountOverrides,
+			[editingPoints]: rankToCountDraft.map((value) => (value === '' ? null : Number(value)))
+		};
+		result = null;
+		closeRankToCount();
 	}
 
 	function handleGroupDragStart(originalIndex, event) {
@@ -159,12 +202,18 @@
 							rankToCount: abemaRankToCount,
 							rank: abemaRankSelections.map((value) => (value === '' ? null : Number(value)))
 						}
-					: { vote: abemaVoteValues.map((value) => Number(value)) };
+					: {
+							rankToCount: abemaRankToCount,
+							vote: abemaVoteValues.map((value) => Number(value))
+						};
 			hasMPts = true;
 		}
 
 		if (includeMC) {
-			mPts.MC = { count: mcScoreValues.map((value) => (value === '' ? null : Number(value))) }; // Allow empty input for MC score
+			mPts.MC = {
+				rankToCount: mcRankToCount,
+				rank: mcRankSelections.map((value) => (value === '' ? null : Number(value)))
+			};
 			if (mcInfoValue !== '') {
 				mPts.MC.info = mcInfoValue;
 			}
@@ -177,18 +226,19 @@
 	}
 
 	let isFormComplete = $derived(
-		groups.length > 0 &&
+		!isEditingPoints &&
+			groups.length > 0 &&
 			shimeiValues.length === groups.length &&
 			shimeiValues.every((value) => value !== '') &&
 			(fcRankToCount.length === 0 ||
 				(fcRankSelections.length === groups.length && fcRankSelections.every((v) => v !== ''))) &&
 			(!includeAbema ||
-				(abemaInputMode === 'rank'
-					? abemaRankToCount.length > 0 &&
-						abemaRankSelections.length === groups.length &&
-						abemaRankSelections.every((v) => v !== '')
-					: abemaVoteValues.length === groups.length)) && // If Abema is included, ensure array length matches
-			(!includeMC || mcScoreValues.length === groups.length) // If MC is included, ensure array length matches
+				(abemaRankToCount.length > 0 &&
+					(abemaInputMode === 'rank'
+						? abemaRankSelections.length === groups.length &&
+							abemaRankSelections.every((v) => v !== '')
+						: abemaVoteValues.length === groups.length))) && // If Abema is included, ensure array length matches
+			(!includeMC || mcRankSelections.length === groups.length) // MC ranks may be left blank
 	);
 
 	// Custom formatter to flatten arrays into a single line after stringifying
@@ -206,7 +256,12 @@
 
 	<div class="form-row">
 		<label for="series-select">Select data series</label>
-		<select id="series-select" bind:value={selectedSeriesIdx} onchange={handleSeriesChange}>
+		<select
+			id="series-select"
+			bind:value={selectedSeriesIdx}
+			onchange={handleSeriesChange}
+			disabled={isEditingPoints}
+		>
 			{#each leagueLabel as lb, idx (lb)}
 				<option value={idx}>{lb}</option>
 			{/each}
@@ -216,7 +271,12 @@
 	{#if seriesData.length > 1}
 		<div class="form-row">
 			<label for="season-select">Select season</label>
-			<select id="season-select" bind:value={selectedSeasonIndex} onchange={handleSeasonChange}>
+			<select
+				id="season-select"
+				bind:value={selectedSeasonIndex}
+				onchange={handleSeasonChange}
+				disabled={isEditingPoints}
+			>
 				{#each selectedSeriesSeasons as season, index (season)}
 					<option value={index}>
 						{leagueLabel[selectedSeriesIdx]} - season {season}
@@ -229,7 +289,12 @@
 	{#if matchList.length > 0}
 		<div class="form-row">
 			<label for="match-select">Select match</label>
-			<select id="match-select" bind:value={selectedMatchIndex} onchange={handleMatchChange}>
+			<select
+				id="match-select"
+				bind:value={selectedMatchIndex}
+				onchange={handleMatchChange}
+				disabled={isEditingPoints}
+			>
 				{#each matchList as match, index (index)}
 					<option value={index}>
 						{match.shortdate ?? match.date} - {match.venue ?? 'Unknown venue'}
@@ -244,130 +309,205 @@
 	{#if selectedMatch}
 		<h2>Group Inputs for {leagueLabel[selectedSeriesIdx]} (season {selectedSeason.season})</h2>
 
-		<div class="options-row">
-			<label>
-				<input
-					type="checkbox"
-					checked={abemaInputMode === 'vote'}
-					disabled={abemaInputMode === 'rank'}
-					onchange={(event) => setAbemaInputMode('vote', event)}
-				/>
-				Abema vote
-			</label>
-			<label>
-				<input
-					type="checkbox"
-					checked={abemaInputMode === 'rank'}
-					disabled={abemaInputMode === 'vote' || abemaRankToCount.length === 0}
-					onchange={(event) => setAbemaInputMode('rank', event)}
-				/>
-				Abema rank
-			</label>
-			<label>
-				<input type="checkbox" bind:checked={includeMC} /> Include MC Score
-			</label>
-		</div>
-
-		<table class="input-table">
-			<thead>
-				<tr>
-					<th>Group</th>
-					<th>shimeiNum</th>
-					{#if fcRankToCount.length > 0}
-						<th>FC rank points</th>
-					{/if}
-					{#if includeAbema}
-						<th>{abemaInputMode === 'rank' ? 'Abema rank' : 'Abema votes'}</th>
-					{/if}
-					{#if includeMC}
-						<th>
-							MC score
-							<input
-								type="text"
-								bind:value={mcInfoValue}
-								placeholder="MC Info"
-								size="10"
-								maxlength="10"
-								class="mc-info-input"
-							/>
-						</th>
-					{/if}
-				</tr>
-			</thead>
-			<tbody>
-				{#each displayRows as { group, originalIndex } (originalIndex)}
-					<tr
-						draggable="true"
-						class:dragging={draggedGroupIndex === originalIndex}
-						class:drag-over={dragOverGroupIndex === originalIndex &&
-							draggedGroupIndex !== originalIndex}
-						aria-grabbed={draggedGroupIndex === originalIndex}
-						title="Drag to reorder display rows"
-						ondragstart={(event) => handleGroupDragStart(originalIndex, event)}
-						ondragover={(event) => handleGroupDragOver(originalIndex, event)}
-						ondrop={(event) => handleGroupDrop(originalIndex, event)}
-						ondragend={handleGroupDragEnd}
-					>
-						<th>{group}</th>
-						<td>
+		{#if isEditingPoints}
+			<section class="rank-editor" aria-labelledby="rank-editor-heading">
+				<h3 id="rank-editor-heading" tabindex="-1" bind:this={rankEditor}>
+					{editingPoints} rank points
+				</h3>
+				<p class="notice">
+					Set the points for each rank. Blank fields are saved as null. Group inputs are paused
+					until you apply or cancel.
+				</p>
+				<div class="rank-fields">
+					{#each rankToCountDraft as value, index (index)}
+						<label>
+							Rank {index + 1}
 							<input
 								type="text"
 								inputmode="numeric"
 								pattern="[0-9]*"
-								value={shimeiValues[originalIndex]}
-								oninput={(event) => setShimeiValue(originalIndex, event)}
-								placeholder="0"
+								{value}
+								oninput={(event) => {
+									rankToCountDraft[index] = event.currentTarget.value.replace(/\D/g, '');
+								}}
+								placeholder="null"
 							/>
-						</td>
-						{#if fcRankToCount.length > 0}
-							<td>
-								<select bind:value={fcRankSelections[originalIndex]}>
-									<option value="" disabled selected hidden>Select rank</option>
-									{#each fcRankToCount as count, idx (idx)}
-										<option value={idx + 1}>{count} ({idx + 1}位)</option>
-									{/each}
-								</select>
-							</td>
-						{/if}
+						</label>
+					{/each}
+				</div>
+				<div class="editor-actions">
+					<button type="button" class="primary" onclick={applyRankToCount}>Apply rank points</button
+					>
+					<button type="button" class="secondary" onclick={closeRankToCount}>Cancel</button>
+				</div>
+			</section>
+		{/if}
+
+		<fieldset
+			class="main-inputs"
+			disabled={isEditingPoints}
+			aria-label="Group inputs"
+			oninput={() => {
+				result = null;
+			}}
+		>
+			<div class="options-row">
+				<label>
+					<input
+						type="checkbox"
+						checked={abemaInputMode === 'vote'}
+						disabled={abemaInputMode === 'rank'}
+						onchange={(event) => setAbemaInputMode('vote', event)}
+					/>
+					Abema vote
+				</label>
+				<label>
+					<input
+						type="checkbox"
+						checked={abemaInputMode === 'rank'}
+						disabled={abemaInputMode === 'vote'}
+						onchange={(event) => setAbemaInputMode('rank', event)}
+					/>
+					Abema rank
+				</label>
+				<label>
+					<input type="checkbox" bind:checked={includeMC} /> Include MC rank
+				</label>
+			</div>
+
+			<table class="input-table">
+				<thead>
+					<tr>
+						<th>Group</th>
+						<th>shimeiNum</th>
+						<th>
+							FC rank points
+							<button
+								type="button"
+								class="edit-points"
+								onclick={(event) => editRankToCount('FC', fcRankToCount, event)}
+								>Edit FC points</button
+							>
+						</th>
 						{#if includeAbema}
-							<td>
-								{#if abemaInputMode === 'rank'}
-									<select bind:value={abemaRankSelections[originalIndex]}>
-										<option value="" disabled selected hidden>Select rank</option>
-										{#each abemaRankToCount as count, idx (idx)}
-											<option value={idx + 1}>{count} ({idx + 1}位)</option>
-										{/each}
-									</select>
-								{:else}
-									<input
-										type="text"
-										inputmode="numeric"
-										pattern="[0-9]*"
-										value={abemaVoteValues[originalIndex]}
-										oninput={(event) => setAbemaVoteValue(originalIndex, event)}
-										placeholder="0"
-									/>
-								{/if}
-							</td>
+							<th>
+								{abemaInputMode === 'rank' ? 'Abema rank' : 'Abema votes'}
+								<button
+									type="button"
+									class="edit-points"
+									onclick={(event) => editRankToCount('Abema', abemaRankToCount, event)}
+									>Edit Abema points</button
+								>
+							</th>
 						{/if}
 						{#if includeMC}
+							<th>
+								MC rank
+								<button
+									type="button"
+									class="edit-points"
+									onclick={(event) => editRankToCount('MC', mcRankToCount, event)}
+									>Edit MC points</button
+								>
+								<input
+									type="text"
+									bind:value={mcInfoValue}
+									placeholder="MC Info"
+									size="10"
+									maxlength="10"
+									class="mc-info-input"
+									aria-label="MC info"
+								/>
+							</th>
+						{/if}
+					</tr>
+				</thead>
+				<tbody>
+					{#each displayRows as { group, originalIndex } (originalIndex)}
+						<tr
+							draggable={!isEditingPoints}
+							class:dragging={draggedGroupIndex === originalIndex}
+							class:drag-over={dragOverGroupIndex === originalIndex &&
+								draggedGroupIndex !== originalIndex}
+							aria-grabbed={draggedGroupIndex === originalIndex}
+							title="Drag to reorder display rows"
+							ondragstart={(event) => handleGroupDragStart(originalIndex, event)}
+							ondragover={(event) => handleGroupDragOver(originalIndex, event)}
+							ondrop={(event) => handleGroupDrop(originalIndex, event)}
+							ondragend={handleGroupDragEnd}
+						>
+							<th>{group}</th>
 							<td>
 								<input
 									type="text"
 									inputmode="numeric"
 									pattern="[0-9]*"
-									value={mcScoreValues[originalIndex]}
-									oninput={(event) => setMcScoreValue(originalIndex, event)}
+									value={shimeiValues[originalIndex]}
+									aria-label={`${group} shimei`}
+									oninput={(event) => setShimeiValue(originalIndex, event)}
 									placeholder="0"
 								/>
 							</td>
-						{/if}
-					</tr>
-				{/each}
-			</tbody>
-		</table>
+							<td>
+								<select
+									bind:value={fcRankSelections[originalIndex]}
+									aria-label={`${group} FC rank`}
+									disabled={fcRankToCount.length === 0}
+								>
+									<option value="" disabled selected hidden>Select rank</option>
+									{#each fcRankToCount as count, idx (idx)}
+										<option value={idx + 1}>{count ?? '—'} ({idx + 1}位)</option>
+									{/each}
+								</select>
+							</td>
+							{#if includeAbema}
+								<td>
+									{#if abemaInputMode === 'rank'}
+										<select
+											bind:value={abemaRankSelections[originalIndex]}
+											aria-label={`${group} Abema rank`}
+											disabled={abemaRankToCount.length === 0}
+										>
+											<option value="" disabled selected hidden>Select rank</option>
+											{#each abemaRankToCount as count, idx (idx)}
+												<option value={idx + 1}>{count ?? '—'} ({idx + 1}位)</option>
+											{/each}
+										</select>
+									{:else}
+										<input
+											type="text"
+											inputmode="numeric"
+											pattern="[0-9]*"
+											value={abemaVoteValues[originalIndex]}
+											aria-label={`${group} Abema votes`}
+											oninput={(event) => setAbemaVoteValue(originalIndex, event)}
+											placeholder="0"
+										/>
+									{/if}
+								</td>
+							{/if}
+							{#if includeMC}
+								<td>
+									<select
+										bind:value={mcRankSelections[originalIndex]}
+										aria-label={`${group} MC rank`}
+									>
+										<option value="">No rank</option>
+										{#each mcRankToCount as count, idx (idx)}
+											<option value={idx + 1}>{count ?? '—'} ({idx + 1}位)</option>
+										{/each}
+									</select>
+								</td>
+							{/if}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 
-		<button class="primary" onclick={submitForm} disabled={!isFormComplete}> Build arrays </button>
+			<button class="primary" onclick={submitForm} disabled={!isFormComplete}>
+				Build arrays
+			</button>
+		</fieldset>
 
 		{#if result}
 			<section class="result-box">
@@ -422,7 +562,77 @@
 	.options-row {
 		margin: 1rem 0;
 		display: flex;
+		flex-wrap: wrap;
 		gap: 2rem;
+	}
+
+	.main-inputs {
+		border: 0;
+		padding: 0;
+		margin: 0;
+		min-width: 0;
+		overflow-x: auto;
+	}
+
+	.main-inputs:disabled {
+		opacity: 0.55;
+	}
+
+	.main-inputs:disabled .input-table tbody tr {
+		cursor: default;
+	}
+
+	.rank-editor {
+		padding: 1rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 8px;
+		background: var(--color-bg-2);
+	}
+
+	.rank-editor h3 {
+		margin-top: 0;
+	}
+
+	.rank-fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+		gap: 0.75rem;
+	}
+
+	.rank-fields label {
+		display: grid;
+		gap: 0.35rem;
+	}
+
+	.rank-fields input {
+		box-sizing: border-box;
+		min-width: 0;
+	}
+
+	.editor-actions {
+		display: flex;
+		gap: 0.75rem;
+		margin-top: 1rem;
+	}
+
+	.editor-actions .primary {
+		margin-top: 0;
+	}
+
+	.edit-points,
+	.secondary {
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 6px;
+		background: var(--color-bg-primary);
+		color: var(--color-text);
+		cursor: pointer;
+	}
+
+	.edit-points {
+		display: block;
+		margin-top: 0.5rem;
+		font-size: 0.8rem;
 	}
 
 	.mc-info-input {

@@ -1,0 +1,95 @@
+{
+	"league": 3,
+	"season": 2026,
+	"title": "入替戦",
+	"groups": [
+		"dresscode",
+		"tenran",
+		"ill",
+		"chula",
+		"lastscene",
+		"nanakoro",
+		"zuttomotto",
+		"akishibu",
+		"ponkotu",
+		"paradeeq"
+	],
+	"lastUpperGroup": 5,
+	"matches": [
+		{
+			"date": "2026-11-08",
+			"venue": "Shibuya LOVEZ",
+			"tweet": "https://x.com/heroines_idol/status/2117199661257887858",
+			"rules": ["https://x.com/heroines_idol/status/2117199661257887858"],
+			"timetable": [
+				{
+					"group": "paradeeq",
+					"time": ["1030", "1055"],
+					"tokuten": ["1105", "1205"]
+				},
+				{
+					"group": "ponkotu",
+					"time": ["1055", "1120"],
+					"tokuten": ["1130", "1230"]
+				},
+				{
+					"group": "akishibu",
+					"time": ["1120", "1145"],
+					"tokuten": ["1155", "1255"]
+				},
+				{
+					"group": "zuttomotto",
+					"time": ["1145", "1210"],
+					"tokuten": ["1220", "1320"]
+				},
+				{
+					"group": "nanakoro",
+					"time": ["1210", "1235"],
+					"tokuten": ["1245", "1345"]
+				},
+				{
+					"group": "lastscene",
+					"time": ["1240", "1305"],
+					"tokuten": ["1315", "1415"]
+				},
+				{
+					"group": "chula",
+					"time": ["1305", "1330"],
+					"tokuten": ["1340", "1440"]
+				},
+				{
+					"group": "ill",
+					"time": ["1330", "1355"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "tenran",
+					"time": ["1355", "1420"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "dresscode",
+					"time": ["1420", "1445"],
+					"tokuten": ["after", ""]
+				}
+			],
+			"rankToLP": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10],
+			"shimeiNum": [96, 91, 78, 69, 258, 382, 288, 28, 81, 372],
+			"mPts": {
+				"FC": {
+					"rankToCount": [30, 25, 20, 15, 15, 10, 10, 5, 5, 0],
+					"rank": [3, 7, 6, 8, 2, 1, 4, 10, 9, 5]
+				},
+				"MC": {
+					"rankToCount": [3, 2, 1, null, null, null, null, null, null, null],
+					"rank": [null, null, 3, null, null, 2, null, null, null, 1]
+				}
+			},
+			"src": [
+				"https://x.com/RYOPayPay_rise/status/2119314324728725878",
+				"https://x.com/knpfu9/status/2119309241211318652",
+				"https://x.com/heroines_idol/status/2119369343910007212"
+			]
+		}
+	]
+}

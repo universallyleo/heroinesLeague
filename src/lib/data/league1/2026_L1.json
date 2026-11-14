@@ -16,8 +16,8 @@
 		"lastscene",
 		"tenran"
 	],
-	"lastUpperGroup": 4,
-	"topLowerGroup": -4,
+	"lastUpperGroup": 5,
+	"topLowerGroup": -5,
 	"assignLPWeight": 0.7,
 	"matches": [
 		{
@@ -345,7 +345,10 @@
 					"rank": [2, 5, 4, 10, 3, 6, 7, 8, 1, 11, 11, 9]
 				}
 			},
-			"src": ["https://x.com/heroines_idol/status/2082421435000324527", "https://x.com/ks_ecophysi/status/2082417854834761730?s=20"]
+			"src": [
+				"https://x.com/heroines_idol/status/2082421435000324527",
+				"https://x.com/ks_ecophysi/status/2082417854834761730?s=20"
+			]
 		},
 		{
 			"date": "2026-09-22",
@@ -417,22 +420,25 @@
 			],
 			"src": ["https://x.com/heroines_idol/status/2102336495923380328"],
 			"shimeiNum": [970, 195, 94, 68, 71, 145, 216, 61, 225, 60, 55, 213],
-    		"mPts": {
-      			"FC": {
-        			"rankToCount": [40, 30, 25, 20, 15, 15, 10, 10, 5, 5, 0, 0],
-        			"rank": [1, 2, 4, 9, 7, 5, 3, 9, 5, 11, 11, 7]
-      			},
-			    "Abema": {
-        			"vote": [253, 125, 144, 59, 119, 98, 113, 109, 254, 29, 49, 104],
+			"mPts": {
+				"FC": {
+					"rankToCount": [40, 30, 25, 20, 15, 15, 10, 10, 5, 5, 0, 0],
+					"rank": [1, 2, 4, 9, 7, 5, 3, 9, 5, 11, 11, 7]
+				},
+				"Abema": {
+					"vote": [253, 125, 144, 59, 119, 98, 113, 109, 254, 29, 49, 104],
 					"rankToCount": [60, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0]
-      			}
+				}
 			}
 		},
 		{
 			"date": "2026-09-29",
 			"venue": "東京ガーデンシアター",
 			"tweet": "https://x.com/heroines_idol/status/2104451040162840873",
-			"rules": ["https://x.com/TENRIN_official/status/2104549223991820338?s=20", "https://x.com/HEROINES_ABEMA/status/2104496610550198648"],
+			"rules": [
+				"https://x.com/TENRIN_official/status/2104549223991820338?s=20",
+				"https://x.com/HEROINES_ABEMA/status/2104496610550198648"
+			],
 			"rankToLP": [120, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 5],
 			"guests": ["umekomachi", "nowstorage"],
 			"guestIdx": [0, 1],
@@ -509,17 +515,17 @@
 				}
 			],
 			"shimeiNum": [1141, 412, 347, 126, 188, 253, 327, 94, 368, 77, 181, 75],
-  			"mPts": {
-    			"FC": {
-      				"rankToCount": [55, 45, 40, 35, 30, 25, 20, 15, 10, 5, 5, 0],
-      				"rank": [1, 2, 6, 10, 5, 7, 3, 9, 4, 12, 8, 10]
-    			},	
-    			"Abema": {
-      				"rankToCount": [80, 70, 60, 50, 40, 30, 25, 20, 15, 10, 5, 0],
-      				"rank": [2, 3, 4, 11, 6, 7, 5, 9, 1, 12, 10, 8]
-    			}
-  			},
-    		"src":["https://x.com/ks_ecophysi/status/2104897349747355980"]
+			"mPts": {
+				"FC": {
+					"rankToCount": [55, 45, 40, 35, 30, 25, 20, 15, 10, 5, 5, 0],
+					"rank": [1, 2, 6, 10, 5, 7, 3, 9, 4, 12, 8, 10]
+				},
+				"Abema": {
+					"rankToCount": [80, 70, 60, 50, 40, 30, 25, 20, 15, 10, 5, 0],
+					"rank": [2, 3, 4, 11, 6, 7, 5, 9, 1, 12, 10, 8]
+				}
+			},
+			"src": ["https://x.com/ks_ecophysi/status/2104897349747355980"]
 		}
 	]
 }

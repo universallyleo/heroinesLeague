@@ -12,9 +12,13 @@
 
 	let leagueOneData = dataCollec({ season: 2026, league: 1 });
 	let leagueTwoData = dataCollec({ season: 2026, league: 2 });
+	let playoffData = dataCollec({ season: 2026, league: 3 });
+	let championData = dataCollec({ season: 2026, league: 0 });
 	let openAccordions = $state({
-		league1: true,
-		league2: true
+		champ: true,
+		playoff: true,
+		league1: false,
+		league2: false
 	});
 	let loaded = $state(false);
 	// $inspect(leagueData);
@@ -27,8 +31,7 @@
 	$effect(() => {
 		if (loaded) {
 			saveLocalState('heroines-league:main', {
-				league1: openAccordions.league1,
-				league2: openAccordions.league2
+				...openAccordions
 			});
 		}
 	});
@@ -66,6 +69,8 @@
 
 <section>
 	<Accordion>
+		{@render leagueAccord(championData, 'champ')}
+		{@render leagueAccord(playoffData, 'playoff')}
 		{@render leagueAccord(leagueOneData, 'league1')}
 		{@render leagueAccord(leagueTwoData, 'league2')}
 	</Accordion>

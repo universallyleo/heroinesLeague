@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { createServer } from 'vite';
 
@@ -16,6 +17,57 @@ before(async () => {
 after(async () => {
 	await server?.close();
 });
+
+test('preserves recorded MC points after migrating League 2 to ranks', async () => {
+	const raw = JSON.parse(
+		await readFile(new URL('../src/lib/data/league2/2026_L2.json', import.meta.url), 'utf8')
+	);
+	const { matches } = CalculateLeagueResult(raw);
+	assert.deepEqual(
+		matches.filter((match) => match.mPts.MC).map((match) => match.mPts.MC.count),
+		[
+			[3, 1, null, null, null, null, null, 2, null, null, null, null],
+			[1, null, null, null, null, null, null, 2, null, 3, null, null, null]
+		]
+	);
+});
+
+for (const { name, mc, expectedCount, expectedRank } of [
+	{
+		name: 'converts MC ranks to points while preserving unranked groups',
+		mc: { rank: [1, 3, null, 2], rankToCount: [3, 2, 1], info: 'MC: test' },
+		expectedCount: [3, 1, null, 2],
+		expectedRank: [1, 3, null, 2]
+	},
+	{
+		name: 'ranks MC votes and applies custom points including null and zero',
+		mc: { vote: [40, 10, 30, 20], rankToCount: [10, 5, null, 0] },
+		expectedCount: [10, 0, 5, null],
+		expectedRank: [1, 4, 2, 3]
+	}
+]) {
+	test(name, () => {
+		const { matches } = CalculateLeagueResult({
+			league: 2,
+			season: 2026,
+			groups: ['a', 'b', 'c', 'd'],
+			assignLPWeight: 0.7,
+			matches: [
+				{
+					date: '2026-11-15',
+					rankToLP: [10, 5, 3, 1],
+					shimeiNum: [100, 100, 100, 100],
+					mPts: { MC: mc }
+				}
+			]
+		});
+		assert.deepEqual(matches[0].mPts.MC.count, expectedCount);
+		assert.deepEqual(matches[0].mPts.MC.rank, expectedRank);
+		assert.equal(matches[0].hasResults.MC, 2);
+		assert.equal(matches[0].mPts.MC.info, mc.info);
+		assert.ok(matches[0].totalCount.every(Number.isFinite));
+	});
+}
 
 for (const { name, guests, shimeiNum, expected } of [
 	{

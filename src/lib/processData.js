@@ -169,7 +169,7 @@ export const MatchPointsData = [
 		longLabel: 'MC Pt',
 		jpLabel: ['MC指名Pt', 'MC pt'],
 		sortKey: 'count',
-		countType: CountType.RAW_COUNT
+		countType: CountType.RANKED_WITH_VOTE
 	}
 ];
 /**
@@ -435,7 +435,9 @@ function initResultTypeAndExtendMatchPoint(mPts, hasShimei = false) {
 						// data.diff = diffFromRanked(data.rank, data.rank, prev);
 						hasResult = true;
 					}
-					data.count = hasResult ? data.rank.map((r) => data.rankToCount[r - 1]) : [];
+					data.count = hasResult
+						? data.rank.map((r) => (r == null ? null : (data.rankToCount?.[r - 1] ?? null)))
+						: [];
 				} else {
 					if ('count' in data && data.count.length > 0) {
 						rankDiffAssign(data.count, data, 'rank', 'voteDiff');
