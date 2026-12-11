@@ -7,7 +7,7 @@
 		{
 			"date": "2026-11-13",
 			"venue": "Zepp Haneda",
-			"tweet": "https://x.com/heroines_idol/status/2117557453458219165?a=yyZcKqHAEkpnhEx27fs&s=20",
+			"tweet": "https://x.com/heroines_idol/status/2117557453458219165?a=yyZcKqHAEkpnhEx27fs",
 			"rules": [],
 			"timetable": [
 				{
@@ -52,6 +52,61 @@
 				"https://x.com/ks_ecophysi/status/2121190518751461581",
 				"https://x.com/heroines_idol/status/2121216169030115721"
 			]
+		},
+		{
+			"date": "2026-12-23",
+			"venue": "Kanadevia Hall",
+			"tweet": "https://x.com/heroines_idol/status/2129169022788960636",
+			"rules": ["https://x.com/heroines_idol/status/2129169022788960636"],
+			"guests": ["unfil", "imin"],
+			"guestIdx": [0, 1],
+			"timetable": [
+				{
+					"group": "unfil",
+					"time": ["1600", "1625"],
+					"tokuten": ["1635", "1735"]
+				},
+				{
+					"group": "imin",
+					"time": ["1625", "1650"],
+					"tokuten": ["1700", "1800"]
+				},
+				{
+					"group": "adamth",
+					"time": ["1700", "1730"],
+					"tokuten": ["1740", "1840"]
+				},
+				{
+					"group": "ion",
+					"time": ["1730", "1800"],
+					"tokuten": ["1810", "1910"]
+				},
+				{
+					"group": "tenrin",
+					"time": ["1800", "1830"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "nonfic",
+					"time": ["1830", "1900"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "yoruami",
+					"time": ["1900", "1930"],
+					"tokuten": ["after", ""]
+				}
+			],
+			"rankToLP": [100, 80, 60, 40, 20],
+			"mPts": {
+				"FC": {
+					"rankToCount": [50, 40, 30, 20, 10]
+				},
+				"Abema": {
+					"rankToCount": [70, 50, 30, 20, 10]
+				}
+			},
+			"src": []
 		}
 	]
 }

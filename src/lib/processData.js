@@ -496,7 +496,11 @@ function ExtendMatchData(rawMatch, leaguePlayers, prevMatchExt = null) {
 	const numGuests = 'guests' in rawMatch ? rawMatch.guests.length : 0;
 	let guestTotalCount = [];
 	// exclude those in TT but shimei/FC not counted
-	const numPlayers = rawMatch?.shimeiNum?.length ?? rawMatch.rankToLP.length;
+	const playerCountSource = rawMatch.shimeiNum ?? rawMatch.rankToLP;
+	if (!Array.isArray(playerCountSource)) {
+		throw new TypeError(`Match ${rawMatch.date}: expected rankToLP in RawMatchData.`);
+	}
+	const numPlayers = playerCountSource.length;
 	// number of groups that are in league in the current match
 	const numActivePlayers =
 		numGuests > 0

@@ -32,6 +32,25 @@ test('preserves recorded MC points after migrating League 2 to ranks', async () 
 	);
 });
 
+test('identifies a timetable-only match missing player-count data', () => {
+	assert.throws(
+		() =>
+			CalculateLeagueResult({
+				league: 3,
+				season: 2026,
+				groups: ['a'],
+				matches: [
+					{
+						date: '2026-12-11',
+						venue: 'Test venue',
+						timetable: [{ group: 'a', time: ['1430', '1455'], tokuten: ['after', ''] }]
+					}
+				]
+			}),
+		/Match 2026-12-11: expected shimeiNum or rankToLP to be an array/
+	);
+});
+
 for (const { name, mc, expectedCount, expectedRank } of [
 	{
 		name: 'converts MC ranks to points while preserving unranked groups',

@@ -90,6 +90,92 @@
 				"https://x.com/knpfu9/status/2119309241211318652",
 				"https://x.com/heroines_idol/status/2119369343910007212"
 			]
+		},
+		{
+			"date": "2026-12-11",
+			"venue": "COMTEC PORTBASE",
+			"tweet": "https://x.com/heroines_idol/status/2127719377860690335",
+			"rules": ["https://x.com/heroines_idol/status/2127719377860690335"],
+			"timetable": [
+				{
+					"group": "akishibu",
+					"time": ["1430", "1455"],
+					"tokuten": ["1505", "1605"]
+				},
+				{
+					"group": "chula",
+					"time": ["1455", "1520"],
+					"tokuten": ["1530", "1630"]
+				},
+				{
+					"group": "ponkotu",
+					"time": ["1520", "1545"],
+					"tokuten": ["1555", "1655"]
+				},
+				{
+					"group": "ill",
+					"time": ["1545", "1610"],
+					"tokuten": ["1620", "1720"]
+				},
+				{
+					"group": "tenran",
+					"time": ["1610", "1635"],
+					"tokuten": ["1645", "1745"]
+				},
+				{
+					"group": "dresscode",
+					"time": ["1640", "1705"],
+					"tokuten": ["1715", "1815"]
+				},
+				{
+					"group": "lastscene",
+					"time": ["1705", "1730"],
+					"tokuten": ["1740", "1840"]
+				},
+				{
+					"group": "zuttomotto",
+					"time": ["1730", "1755"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "paradeeq",
+					"time": ["1755", "1820"],
+					"tokuten": ["after", ""]
+				},
+				{
+					"group": "nanakoro",
+					"time": ["1820", "1845"],
+					"tokuten": ["after", ""]
+				}
+			],
+			"rankToLP": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10],
+			"shimeiNum": [125, 216, 48, 50, 279, 249, 129, 24, 81, 92],
+			"mPts": {
+				"FC": {
+					"rankToCount": [30, 25, 20, 15, 15, 10, 10, 5, 5, 0],
+					"rank": [3, 4, 5, 6, 2, 1, 9, 8, 7, 8]
+				},
+				"MC": {
+					"rankToCount": [3, 2, 1, null, null, null, null, null, null, null],
+					"rank": [null, 3, null, null, null, 1, null, null, null, 2],
+					"info": "みぽたぽた、ふてこ"
+				}
+			},
+			"src": ["https://x.com/RYOPayPay_tenka/status/2131329633870299209"]
+		},
+		{
+			"date": "2026-12-17",
+			"venue": "Zepp Haneda",
+			"tweet": "https://x.com/heroines_idol/status/2127719377860690335",
+			"rules": ["https://x.com/heroines_idol/status/2127719377860690335"],
+			"timetable": [],
+			"rankToLP": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10],
+			"mPts": {
+				"FC": {
+					"rankToCount": [30, 25, 20, 15, 15, 10, 10, 5, 5, 0]
+				}
+			},
+			"src": []
 		}
 	]
 }
