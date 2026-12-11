@@ -1126,6 +1126,39 @@ export function seriesFromResult(gpresultdata, labels, series, shimeiTotal = [])
 }
 
 /**
+ * @param {LeagueDataExt} resultdata
+ * @param {GroupResultSeries[]} resByGp
+ */
+export function resultOnlySeriesData(resultdata, resByGp) {
+	const matchIndices = resultdata.matches.flatMap((match, i) =>
+		match.totalRank.length > 0 ? [i] : []
+	);
+	const selectMatches = (values) => matchIndices.map((i) => values[i]);
+	const selectArrays = (record) =>
+		Object.fromEntries(
+			Object.entries(record).map(([key, value]) => [
+				key,
+				Array.isArray(value) ? selectMatches(value) : value
+			])
+		);
+	const matches = selectMatches(resultdata.matches);
+	return {
+		resByGp: resByGp.map((group) => ({
+			...group,
+			...selectArrays(group),
+			mPts: {
+				...group.mPts,
+				...Object.fromEntries(
+					Object.entries(group.mPts).map(([label, points]) => [label, selectArrays(points)])
+				)
+			}
+		})),
+		labels: matches.map(({ date }) => ShortJPDate(date, true)),
+		shimeiTotal: matches.map(({ shimeiTotal }) => shimeiTotal)
+	};
+}
+
+/**
  * @param  {string} strID
  * @param {string} pattern  a key of matchPattern to tell which pattern to match
  * return any subarray of [s,l,m], where s=season number, l=league number, m=match number; depneding on match pattern

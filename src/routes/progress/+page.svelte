@@ -1,10 +1,10 @@
 <script>
 	import {
 		dataCollec,
-		matchDates,
 		leaguesOfSeason,
 		LeagueType,
-		seriesFromResult
+		seriesFromResult,
+		resultOnlySeriesData
 	} from '$lib/processData.js';
 	import ProgressGraph from '$lib/ProgressGraph.svelte';
 	import { onMount } from 'svelte';
@@ -22,13 +22,14 @@
 	// $inspect('selectedData: ', selectedData);
 
 	let progressType = $state('accumRank');
+	let graphSource = $derived(resultOnlySeriesData(selectedData.extData, selectedData.resByGp));
 	let progressData = $derived(
 		seriesFromResult(
-			selectedData.resByGp,
-			matchDates(selectedData.extData),
+			graphSource.resByGp,
+			graphSource.labels,
 			// @ts-ignore
 			progressType,
-			progressType === 'shimeiPercent' ? selectedData.summary.map((s) => s.shimeiTotal) : []
+			progressType === 'shimeiPercent' ? graphSource.shimeiTotal : []
 		)
 	);
 	// $inspect(progressType === 'shimeiPercent' ? progressData : null);
@@ -105,13 +106,17 @@
 </div>
 
 <div class="graphContainer">
-	<ProgressGraph
-		title={labels[progressType] + '推移'}
-		{progressData}
-		{revertY}
-		enableYZoom={!revertY}
-		suggestedHeight={progressType == 'shimeiPercent' ? 800 : 0}
-	/>
+	{#if progressData.labels.length > 0}
+		<ProgressGraph
+			title={labels[progressType] + '推移'}
+			{progressData}
+			{revertY}
+			enableYZoom={!revertY}
+			suggestedHeight={progressType == 'shimeiPercent' ? 800 : 0}
+		/>
+	{:else}
+		<p>結果はまだありません。</p>
+	{/if}
 </div>
 
 <style>

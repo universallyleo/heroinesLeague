@@ -38,7 +38,6 @@
 </script>
 
 <svelte:head>
-	<title>HEROINES League 結果まとめ</title>
 	<meta name="description" content="ヒロインズリーグ記録" />
 	<meta property="og:site_name" content="ヒロインズリーグ記録" />
 	<meta property="og:title" content="ヒロインズリーグ記録" />

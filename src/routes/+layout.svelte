@@ -43,6 +43,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>HEROINES League 結果まとめ</title>
+</svelte:head>
+
 <div class="app">
 	<input type="checkbox" id="hiddenNavToggle" />
 	<div class="navRow">
