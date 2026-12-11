@@ -13,7 +13,7 @@
 	const selectableSeasons = [2026, 2025];
 	const selectableLeagues = {
 		2025: [LeagueType.ONE, LeagueType.TWO, LeagueType.CHAMP, LeagueType.PLAYOFFS],
-		2026: [LeagueType.ONE, LeagueType.TWO]
+		2026: [LeagueType.ONE, LeagueType.TWO, LeagueType.PLAYOFFS]
 	};
 	let season = $state(2026);
 	let league = $state(LeagueType.TWO);
