@@ -178,7 +178,7 @@
 				},
 				"MC": {
 					"rankToCount": [3, 2, 1],
-					"rank": [null, 1, 3, null, null, null, null, null, null, 2]
+					"rank": [null, 1, 3, null, null, 2, null, null, null, null]
 				}
 			},
 			"src": ["https://x.com/ucnovx/status/2133518227695341912"]
