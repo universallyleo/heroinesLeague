@@ -98,15 +98,18 @@
 				}
 			],
 			"rankToLP": [100, 80, 60, 40, 20],
+			"shimeiNum": [327, 71, 247, 265, 431],
 			"mPts": {
 				"FC": {
-					"rankToCount": [50, 40, 30, 20, 10]
+					"rankToCount": [50, 40, 30, 20, 10],
+					"rank": [3, 5, 4, 2, 1]
 				},
 				"Abema": {
-					"rankToCount": [70, 50, 30, 20, 10]
+					"rankToCount": [50, 40, 30, 20, 10],
+					"rank": [2, 5, 1, 4, 3]
 				}
 			},
-			"src": []
+			"src": ["https://x.com/Tyosan5555/status/2135694239594106961"]
 		}
 	]
 }
